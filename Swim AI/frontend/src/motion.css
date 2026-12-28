@@ -1,0 +1,188 @@
+.switch,
+.motion .line,
+.motion fieldset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.switch {
+  background: #edf3f9;
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 14px;
+}
+.switch button {
+  flex: 1;
+  justify-content: center;
+  color: #48627e;
+  font-weight: 600;
+  font-size: 14px;
+}
+.switch button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #15326424;
+  color: #095cc0;
+}
+.motion {
+  font-size: 14px;
+  color: #193858;
+}
+.motion .line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.motion fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.motion label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.motion input,
+.motion select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #c6d7e9;
+  background: #fff;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  margin-top: 4px;
+  accent-color: #007b87;
+}
+.motion input[type="range"] {
+  padding: 0;
+  cursor: ew-resize;
+}
+.motion .tools {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.motion button,
+.motion a {
+  color: #075bb7;
+  font-weight: 600;
+}
+.motion button[aria-pressed="true"] {
+  background: #e1efff;
+}
+.motion p,
+.note {
+  color: #48627e;
+  margin: 8px 0 12px;
+  line-height: 1.5;
+}
+.motion p[role="alert"] {
+  color: #ac3030;
+}
+.frameWrap {
+  text-align: center;
+  background: #0c2039;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0;
+  margin-top: 6px;
+}
+.markFrame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  user-select: none;
+  cursor: crosshair;
+  touch-action: none;
+}
+.markFrame.review {
+  cursor: default;
+  touch-action: auto;
+}
+.markFrame img {
+  display: block;
+  max-height: 37vh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+.markFrame .box,
+.markFrame i {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px #09243977;
+}
+.box0 {
+  border: 2px solid #5affe5;
+  background: #00d6ae22;
+}
+.box1 {
+  border: 2px solid #ffbe38;
+  background: #ffbf0025;
+}
+.markFrame i {
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #57ffcf;
+  border: 1px solid #001d3a;
+}
+.motion .end {
+  margin-top: 16px;
+}
+.motion .run {
+  background: #1261c9;
+  padding: 11px 17px;
+  color: white;
+}
+.motion button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.motion small {
+  color: #546f88;
+  font-size: 12px;
+}
+.plot {
+  margin: 13px 0 9px;
+}
+.plot strong {
+  font-size: 18px;
+  color: #007b87;
+}
+.chart {
+  cursor: crosshair;
+  background: #f4f9fc;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.chart svg {
+  height: 100px;
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.plot p {
+  font-size: 13px;
+}
+@media (max-width: 500px) {
+  dialog {
+    padding: 12px;
+  }
+  .motion fieldset {
+    gap: 5px;
+  }
+  .motion .line {
+    gap: 4px;
+  }
+  .switch button {
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  .motion label:first-child {
+    flex: 1.3;
+  }
+}

@@ -1,0 +1,51 @@
+# Local Python and Node installations
+.venv/
+.gpuenv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Private recordings, libraries, measurements and generated results
+data/
+input/
+output/
+results/
+example_results/
+*.mp4
+*.mov
+*.avi
+*.m4v
+*.webm
+*.mkv
+*.npz
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Downloaded model weights and archives
+models/
+*.pt
+*.pth
+*.onnx
+*.task
+*.safetensors
+*.gguf
+*.zip
+
+# Local configuration, credentials, logs and installer backups
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+.*-backup-*/
+.ask-stage-*/
+.ask-data-checks.json
+Thumbs.db
+.DS_Store

@@ -1,0 +1,130 @@
+.ask-panel {
+  padding: 6px 4px;
+  color: #173757;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ask-title,
+.test-tools,
+.questions,
+.ask-panel form {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ask-title svg {
+  color: #1261c9;
+}
+.ask-title b {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+}
+.ask-title span,
+.test-tools span {
+  color: #536b86;
+  font-size: 12px;
+}
+.ask-title span {
+  margin-left: auto;
+  font-weight: 600;
+  background: #eaf8f7;
+  color: #066c70;
+  border-radius: 16px;
+  padding: 5px 10px;
+}
+.ask-panel p {
+  margin: 8px 0 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.questions button {
+  font-size: 13px;
+  border: 1px solid #d6e4f3;
+  color: #09559b;
+  padding: 7px 10px;
+}
+.questions button:hover,
+.test-tools button:hover {
+  background: #edf6ff;
+}
+.ask-panel form {
+  margin: 16px 0;
+  flex-wrap: nowrap;
+}
+.ask-panel form input {
+  border-radius: 10px;
+  padding: 11px;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #afc6df;
+}
+.ask-panel form button {
+  color: white;
+  background: #1060c6;
+  padding: 12px 16px;
+}
+.ask-panel button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.answer {
+  border-radius: 12px;
+  background: #f1f7fd;
+  padding: 14px;
+}
+.answer strong,
+.answer code {
+  color: #075c8d;
+  font-size: 13px;
+}
+.ask-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #456989;
+  font-size: 13px;
+}
+.answer details div {
+  margin-top: 10px;
+  border-top: 1px solid #d3e2ef;
+  padding-top: 8px;
+}
+.answer details p {
+  margin: 3px 0;
+  font-size: 13px;
+}
+.ask-panel a {
+  display: inline;
+  color: #1261c9;
+}
+.test-tools {
+  margin: 13px 0 6px;
+  gap: 4px;
+}
+.test-tools button {
+  font-weight: 600;
+  color: #0d62bf;
+}
+.asked {
+  display: block;
+  margin-bottom: 10px;
+}
+@media (max-width: 500px) {
+  .switch {
+    gap: 2px;
+  }
+  .switch button {
+    font-size: 12px;
+    padding: 6px 3px;
+    line-height: 1.2;
+  }
+  .ask-panel {
+    padding: 0;
+  }
+  .ask-panel form button {
+    padding: 12px;
+  }
+  .ask-title span {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,16 @@
+def layer(img,p):
+ im=img.copy()
+ a=(205,255,78);b=(72,205,255);ink=(41,31,3)
+ pairs=[(0,1),(1,2),(2,3),(1,4),(4,5),(5,6)] if len(p)==7 else [(0,6),(6,8),(8,10),(6,12),(12,14),(14,16),(5,6),(11,12),(0,5),(5,7),(7,9),(5,11),(11,13),(13,15)]
+ if not p[:,2].any():return im
+ pts=np.int32(np.round(p[:,:2]))
+ for thickness in [6,3]:
+  for u,v in pairs:
+   c=a if len(p)==7 or v%2 else b
+   if v-u==1 and len(p)>7:c=(230,235,240)
+   cv2.line(im,tuple(pts[u]),tuple(pts[v]),ink if thickness==6 else c,thickness,cv2.LINE_AA)
+ for k,pt in enumerate(pts):
+  if len(p)>7 and 0<k<5:continue
+  cv2.circle(im,tuple(pt),6,ink,-1,cv2.LINE_AA)
+  cv2.circle(im,tuple(pt),4,(255,255,255),-1,cv2.LINE_AA)
+ return im
