@@ -1,47 +1,32 @@
-import { Ask } from "./Ask";
-import { Motion } from "./Motion";
+import { Thread } from "./Thread";
 import { api } from "./api";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Waves,
   Upload,
-  Video,
-  MoveHorizontal,
-  CircleHelp,
   ArrowUpRight,
   Trash2,
-  X,
   Film,
   Search,
   Play,
   Plus,
-  Check,
   BookOpen,
   LoaderCircle,
-  HardDrive,
+  ChevronRight,
 } from "lucide-react";
 import "./style.css";
-
-type Clip = {
+import "./conversation.css";
+export type Clip = {
   id: string;
   name: string;
   fps: number;
   duration: number;
   width: number;
   height: number;
-  frames: number;
-  mode: Mode;
-  created: string;
   size: number;
+  mode: string;
 };
-const modes = {
-  fixed: ["Fixed camera", "Stationary poolside or underwater view", Video],
-  moving: ["Moving camera", "Camera follows the swimmer", MoveHorizontal],
-  flume: ["Infinite pool", "Stationary camera with flowing water", Waves],
-  unknown: ["Unspecified", "Use for unknown or mixed footage", CircleHelp],
-} as const;
-type Mode = keyof typeof modes;
 const bytes = (n: number) =>
   n < 1048576 ? Math.ceil(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB";
 const duration = (n: number) =>
@@ -126,91 +111,77 @@ function Pool() {
   );
 }
 function App() {
-  const [tab, setTab] = useState("playback");
   const [clips, setClips] = useState<Clip[]>([]),
     [filter, setFilter] = useState(""),
-    [error, setError] = useState(""),
-    [db, setDb] = useState("");
-  const [file, setFile] = useState<File | null>(null),
-    [mode, setMode] = useState<Mode>("unknown"),
-    [busy, setBusy] = useState(false),
-    [drag, setDrag] = useState(false);
-  const [selected, setSelected] = useState<Clip | null>(null),
-    [failed, setFailed] = useState(false);
-  const input = useRef<HTMLInputElement>(null),
-    dialog = useRef<HTMLDialogElement>(null);
+    [db, setDb] = useState(""),
+    [error, setError] = useState("");
+  const [drag, setDrag] = useState(false),
+    [busy, setBusy] = useState("");
+  const [opened, setOpened] = useState<string[]>([]);
+  const [selected, setSelected] = useState(location.hash.slice(1));
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    function route() {
+      setSelected(location.hash.slice(1));
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", route);
     Promise.all([api<Clip[]>("videos"), api<{ database: string }>("health")])
-      .then(([items, h]) => {
-        setClips(items);
+      .then(([v, h]) => {
+        setClips(v);
         setDb(h.database);
       })
       .catch(() =>
-        setError(
-          "Could not reach the local server. Restart SwimAI and refresh this page.",
-        ),
+        setError("Could not reach SwimAI. Restart the local server."),
       );
+    return () => window.removeEventListener("hashchange", route);
   }, []);
-  useEffect(() => {
-    if (selected) {
-      setFailed(false);
-      dialog.current?.showModal();
-    } else {
-      dialog.current?.close();
-      setTab("playback");
-    }
-  }, [selected]);
-  function choose(f?: File) {
-    if (!f || busy) return;
-    setFile(null);
-    if (
-      !/\.(mp4|mov|webm|avi|m4v)$/i.test(f.name) ||
-      !f.size ||
-      f.size > 250 * 1048576
-    ) {
-      setError("Select a non-empty MP4, MOV, M4V, WebM or AVI up to 250 MiB.");
-      return;
-    }
+  async function add(files: File[]) {
+    if (!files.length || busy) return;
     setError("");
-    setFile(f);
-  }
-  async function save() {
-    if (!file || busy) return;
-    setBusy(true);
-    setError("");
-    const body = new FormData();
-    body.append("file", file);
-    body.append("mode", mode);
-    try {
-      const clip = await api<Clip>("videos", { method: "POST", body });
-      setClips((prev) => [clip, ...prev.filter((c) => c.id !== clip.id)]);
-      setFile(null);
-      setMode("unknown");
-      setFilter("");
-      setSelected(clip);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
+    setFilter("");
+    const errors: string[] = [];
+    for (const [i, f] of files.entries()) {
+      setBusy("Saving " + (i + 1) + " of " + files.length);
+      try {
+        if (!f.size || f.size > 250 * 1048576)
+          throw new Error("Choose a nonempty clip up to 250 MiB.");
+        const body = new FormData();
+        body.append("file", f);
+        const clip = await api<Clip>("videos", { method: "POST", body });
+        setClips((prev) => [clip, ...prev]);
+      } catch (e) {
+        errors.push(f.name + " · " + (e as Error).message);
+      }
     }
+    setBusy("");
+    setError(errors.join("\n"));
   }
   async function remove(c: Clip) {
     if (
       !confirm(
-        "Delete the saved copy of “" +
+        "Delete the saved copy of " +
           c.name +
-          "” from SwimAI? The original stays on your computer.",
+          " and its analysis and chat history? The original file stays on your computer.",
       )
     )
       return;
-    setError("");
     try {
       await api("videos/" + c.id, { method: "DELETE" });
       setClips((prev) => prev.filter((x) => x.id !== c.id));
+      setError("");
     } catch (e) {
       setError((e as Error).message);
     }
   }
+  useEffect(() => {
+    if (!selected)
+      api<string[]>("threads")
+        .then(setOpened)
+        .catch(() => {});
+  }, [selected]);
+  const clip = clips.find((c) => c.id === selected);
+  if (clip) return <Thread key={clip.id} clip={clip} />;
   const visible = clips.filter((c) =>
     c.name.toLowerCase().includes(filter.trim().toLowerCase()),
   );
@@ -235,107 +206,54 @@ function App() {
       </header>
       <main>
         <h1>Video library</h1>
-        <p className="intro">
-          Import a swim clip and record how it was filmed.
-        </p>
-        <div className="workflow">
-          <section
-            className={"drop " + (drag ? "drag" : "")}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDrag(true);
+        <p className="intro">Analyze a clip in 3D and ask about your stroke.</p>
+        <section
+          className={"drop upload-area " + (drag ? "drag" : "")}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDrag(true);
+          }}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDrag(false);
+            add(Array.from(e.dataTransfer.files));
+          }}
+        >
+          <Pool />
+          <input
+            hidden
+            ref={input}
+            type="file"
+            multiple
+            accept=".mp4,.m4v,.mov,.webm,.avi"
+            onChange={(e) => {
+              add(Array.from(e.target.files || []));
+              e.target.value = "";
             }}
-            onDragLeave={() => setDrag(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDrag(false);
-              choose(e.dataTransfer.files[0]);
-            }}
-          >
-            <Pool />
-            <input
-              hidden
-              ref={input}
-              type="file"
-              accept=".mp4,.m4v,.mov,.webm,.avi"
-              onChange={(e) => {
-                choose(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            <div className="stage">
-              <div className="eyebrow">
-                <Upload size={16} /> VIDEO IMPORT
-              </div>
-              <h2 title={file?.name}>
-                {file ? file.name : "Drop a clip here"}
-              </h2>
-              <p>
-                {file
-                  ? bytes(file.size)
-                  : "MP4, MOV, M4V, WebM or AVI · Up to 250 MiB"}
-              </p>
-              <div className="actions">
-                {file ? (
-                  <>
-                    <button
-                      className="primary"
-                      disabled={!db || busy}
-                      onClick={save}
-                    >
-                      {busy ? (
-                        <LoaderCircle className="spin" />
-                      ) : (
-                        <Check size={18} />
-                      )}
-                      {busy ? "Saving…" : "Save to library"}
-                    </button>
-                    <button
-                      className="cancel"
-                      disabled={busy}
-                      onClick={() => {
-                        setFile(null);
-                        setError("");
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    className="primary"
-                    onClick={() => input.current?.click()}
-                  >
-                    <Plus size={19} />
-                    Choose video
-                  </button>
-                )}
-              </div>
+          />
+          <div className="stage">
+            <div className="eyebrow">
+              <Upload size={16} /> VIDEO IMPORT
             </div>
-          </section>
-          <section className="setup">
-            <h2>Recording setup</h2>
-            {(Object.keys(modes) as Mode[]).map((k) => {
-              const [name, desc, Icon] = modes[k];
-              return (
-                <label key={k} className={mode === k ? "active" : ""}>
-                  <Icon size={19} />
-                  <span>
-                    {name}
-                    <small>{desc}</small>
-                  </span>
-                  <input
-                    type="radio"
-                    name="mode"
-                    checked={k === mode}
-                    disabled={busy}
-                    onChange={() => setMode(k)}
-                  />
-                </label>
-              );
-            })}
-          </section>
-        </div>
+            <h2>Drop swim videos here</h2>
+            <p>MP4, MOV, M4V, WebM or AVI · 250 MiB per clip</p>
+            <div className="actions">
+              <button
+                className="primary"
+                disabled={!!busy || !db}
+                onClick={() => input.current?.click()}
+              >
+                {busy ? (
+                  <LoaderCircle className="spin" size={17} />
+                ) : (
+                  <Plus size={18} />
+                )}
+                {busy || "Choose videos"}
+              </button>
+            </div>
+          </div>
+        </section>
         {error && <p role="alert">{error}</p>}
         <div className="bar">
           <h2>
@@ -352,7 +270,7 @@ function App() {
           </label>
         </div>
         <section className="list">
-          {visible.length === 0 ? (
+          {!visible.length ? (
             <div className="empty">
               <Film size={28} />
               <strong>
@@ -361,13 +279,18 @@ function App() {
               <span>
                 {clips.length
                   ? "Try another filename."
-                  : "Your saved videos and recording details will appear here."}
+                  : "Each video gets its own saved chat."}
               </span>
             </div>
           ) : (
             visible.map((c) => (
               <article key={c.id}>
-                <button className="row" onClick={() => setSelected(c)}>
+                <button
+                  className="row"
+                  onClick={() => {
+                    location.hash = c.id;
+                  }}
+                >
                   <span className="thumb">
                     <img alt="" src={"/api/videos/" + c.id + "/preview"} />
                     <Play size={17} fill="white" />
@@ -379,12 +302,14 @@ function App() {
                       {bytes(c.size)}
                     </small>
                   </span>
-                  <span className="mode">{modes[c.mode][0]}</span>
                   <span>{duration(c.duration)}</span>
+                  <span className="openclip">
+                    {opened.includes(c.id) ? "Open chat" : "Analyze 3D"}{" "}
+                    <ChevronRight size={16} />
+                  </span>
                 </button>
                 <button
                   className="del"
-                  title="Delete saved copy"
                   aria-label={"Delete " + c.name}
                   onClick={() => remove(c)}
                 >
@@ -394,77 +319,8 @@ function App() {
             ))
           )}
         </section>
-        <footer>
-          <HardDrive size={16} />{" "}
-          {db === "postgresql" ? "PostgreSQL" : "SQLite"} · Video files stay on
-          this computer
-        </footer>
+        <footer>Videos and conversations are stored on this computer.</footer>
       </main>
-      <dialog ref={dialog} onClose={() => setSelected(null)}>
-        {selected && (
-          <>
-            <div className="detail">
-              <h2>{selected.name}</h2>
-              <button aria-label="Close" onClick={() => setSelected(null)}>
-                <X />
-              </button>
-            </div>
-            <div className="switch">
-              <button
-                aria-pressed={tab === "playback"}
-                onClick={() => setTab("playback")}
-              >
-                Playback
-              </button>
-              <button
-                aria-pressed={tab === "motion"}
-                onClick={() => setTab("motion")}
-              >
-                Motion analysis
-              </button>
-              <button
-                aria-pressed={tab === "chat"}
-                onClick={() => setTab("chat")}
-              >
-                Ask SwimAI
-              </button>
-            </div>
-            {tab === "chat" ? (
-              <Ask key={selected.id} id={selected.id} />
-            ) : tab === "motion" ? (
-              <Motion key={selected.id} clip={selected} />
-            ) : (
-              <>
-                <video
-                  controls
-                  preload="metadata"
-                  poster={"/api/videos/" + selected.id + "/preview"}
-                  src={"/api/videos/" + selected.id + "/media"}
-                  onError={() => setFailed(true)}
-                />
-                {failed && (
-                  <p>Browser playback unavailable. Try an H.264 MP4.</p>
-                )}
-                <dl>
-                  {Object.entries({
-                    "Recording setup": modes[selected.mode][0],
-                    Dimensions: selected.width + " × " + selected.height,
-                    Duration: selected.duration.toFixed(2) + " s",
-                    "Frame rate": selected.fps.toFixed(2) + " fps",
-                    Frames: selected.frames,
-                    "File size": bytes(selected.size),
-                  }).map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            )}
-          </>
-        )}
-      </dialog>
     </>
   );
 }

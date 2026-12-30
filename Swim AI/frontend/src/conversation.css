@@ -1,0 +1,368 @@
+body {
+  margin: 0;
+}
+.upload-area .stage {
+  padding: 27px 36px;
+}
+.upload-area .stage h2 {
+  margin: 12px 0 4px;
+}
+.upload-area .actions {
+  margin-top: 18px;
+}
+.upload-area .pool {
+  width: 100%;
+  pointer-events: none;
+}
+.openclip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+  color: #1761bd;
+}
+.thread {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+.thread header {
+  background: #fffffffa;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.thread nav {
+  gap: 20px;
+  max-width: 1040px;
+  height: 68px;
+}
+.back,
+.again {
+  font-size: 14px;
+  color: #165db5;
+  flex: none;
+  font-weight: 600;
+  gap: 6px;
+}
+.again {
+  border: 1px solid #d5e3f5;
+  padding: 8px 12px;
+  background: #f7faff;
+}
+.thread button:hover:not(:disabled) {
+  background: #edf5ff;
+}
+.thread button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
+.clipTitle {
+  margin-right: auto;
+  padding-left: 19px;
+  border-left: 1px solid #d9e3ef;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 680;
+}
+.transcript,
+.composer {
+  max-width: 800px;
+  width: 100%;
+  padding: 0 22px;
+  margin: 0 auto;
+}
+.transcript {
+  flex: 1;
+  padding-top: 24px;
+  padding-bottom: 10px;
+}
+.assistant {
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+.assistantLabel {
+  display: flex;
+  gap: 8px;
+  font-weight: 700;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.assistantLabel span {
+  display: grid;
+  place-items: center;
+  background: #1166d9;
+  border-radius: 9px;
+  width: 29px;
+  height: 29px;
+  color: white;
+}
+.assistant p {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 10px 0;
+  color: #1d3756;
+}
+.assistant summary {
+  color: #47678a;
+  cursor: pointer;
+  font-size: 13px;
+}
+.fact {
+  font-size: 13px;
+  background: #f4f8fc;
+  padding: 10px;
+  border-bottom: 1px solid #e6edf6;
+}
+.bubble {
+  margin: 20px 0 22px auto;
+  width: fit-content;
+  max-width: 86%;
+  background: #edf4ff;
+  color: #123868;
+  padding: 12px 18px;
+  border-radius: 19px 19px 4px 19px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.replay {
+  overflow: hidden;
+  border: 1px solid #d7e4f0;
+  box-shadow: 0 3px 16px #09296209;
+  border-radius: 15px;
+}
+.movie {
+  background: #07192e;
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.picture {
+  position: relative;
+}
+.picture video,
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  object-fit: contain;
+}
+.raw {
+  display: block;
+  margin: 8px 0;
+  max-height: 36vh;
+}
+.reticle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #79ffe0;
+  box-shadow:
+    0 0 0 2px #082d3dab,
+    inset 0 0 0 2px #082d3dab;
+  transform: translate(-50%, -50%);
+}
+.reading {
+  position: absolute;
+  right: 12px;
+  top: 11px;
+  color: white;
+  font-weight: 650;
+  background: #03192ed9;
+  border: 1px solid #ffffff38;
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #07192e;
+  color: white;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 3px 16px 4px 7px;
+}
+.transport input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #48ddca;
+  cursor: pointer;
+}
+.thread .transport button:hover:not(:disabled) {
+  background: #263b50;
+}
+.graph {
+  padding: 9px 18px 12px;
+}
+.statline,
+.axis,
+.working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5a728f;
+  font-size: 12px;
+}
+.statline b {
+  color: #17385e;
+  font-size: 14px;
+}
+.statline button {
+  margin-left: auto;
+  color: #1261ba;
+  gap: 5px;
+}
+.graph svg[role="img"] {
+  width: 100%;
+  height: 72px;
+  cursor: crosshair;
+  overflow: visible;
+}
+.axis {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.working {
+  background: #f3f8ff;
+  color: #1260bd;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 14px;
+}
+.dock {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(#ffffff00, #fff 12px);
+  padding: 15px 0 13px;
+  z-index: 4;
+}
+.composer form {
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  border: 1px solid #c4d5e8;
+  box-shadow: 0 3px 16px #102b500d;
+  padding: 8px;
+  background: white;
+}
+.composer form:focus-within {
+  border-color: #3e88d9;
+}
+.composer input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: 0;
+  padding: 7px;
+  color: #163154;
+}
+.composer form button {
+  background: #1265d5;
+  color: white;
+  border-radius: 12px;
+  padding: 9px;
+}
+.thread .composer form button:hover:not(:disabled) {
+  background: #084ca6;
+}
+.composer small {
+  text-align: center;
+  margin-top: 7px;
+  font-size: 11px;
+}
+.ideas {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.ideas button {
+  font-size: 13px;
+  padding: 7px 11px;
+  color: #115ba8;
+  border: 1px solid #d9e5f2;
+  border-radius: 18px;
+}
+@media (max-width: 620px) {
+  .upload-area .stage {
+    padding: 24px 16px;
+  }
+  .upload-area .stage h2 {
+    font-size: 23px;
+  }
+  .openclip {
+    font-size: 11px;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .thread nav {
+    height: 60px;
+    gap: 9px;
+    padding: 0 10px;
+  }
+  .clipTitle {
+    padding-left: 9px;
+    font-size: 13px;
+  }
+  .clipTitle small {
+    font-size: 11px;
+  }
+  .back,
+  .again {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .again {
+    padding: 6px;
+  }
+  .transcript,
+  .composer {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .transcript {
+    padding-top: 14px;
+  }
+  .ideas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .ideas button {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .statline {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .statline b {
+    font-size: 12px;
+  }
+  .statline button {
+    padding: 5px;
+  }
+  .graph {
+    padding: 8px 10px;
+  }
+  .transport {
+    gap: 6px;
+  }
+  .reading {
+    font-size: 12px;
+  }
+  .assistant p {
+    font-size: 14px;
+  }
+  .composer small {
+    font-size: 10px;
+  }
+}

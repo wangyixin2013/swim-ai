@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from database.store import Store
 from .velocity import install
 from .chat import install_chat
+from .conversations import install_conversations
 from vision.inspect_video import probe
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,7 +54,7 @@ def create_app(directory: Path, url=None):
         finally:
             store.engine.dispose()
 
-    app = FastAPI(title="SwimAI", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="SwimAI", version="0.4.0", lifespan=lifespan)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
     )
@@ -67,6 +68,14 @@ def create_app(directory: Path, url=None):
     @app.get("/api/health")
     def health():
         return {"status": "ready", "database": store.engine.dialect.name}
+
+    @app.get("/api/threads")
+    def opened():
+        return [
+            c["id"]
+            for c in store.all()
+            if (directory / c["id"] / "conversation.json").exists()
+        ]
 
     @app.get("/api/videos", response_model=list[Video])
     def index():
@@ -140,6 +149,10 @@ def create_app(directory: Path, url=None):
 
     @app.delete("/api/videos/{key}", status_code=204)
     def remove(key: str):
+        with safe_delete(key):
+            return delete_copy(key)
+
+    def delete_copy(key):
         row = require(key)
         folder = directory / row["id"]
         try:
@@ -152,7 +165,8 @@ def create_app(directory: Path, url=None):
         store.remove(key)
 
     install(app, require, directory)
-    install_chat(app, require, directory)
+    respond = install_chat(app, require, directory)
+    safe_delete = install_conversations(app, require, directory, respond)
 
     web = ROOT / "frontend" / "dist"
     if web.is_dir():

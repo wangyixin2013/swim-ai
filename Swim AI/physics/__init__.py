@@ -1,0 +1,1 @@
+"""SwimAI simulation adapters."""

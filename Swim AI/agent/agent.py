@@ -62,7 +62,7 @@ def check_tools(tools):
         return [{"name": tool.name, "result": tool.invoke({})} for tool in tools]
 
 
-def answer(question, tools, model=None):
+def answer(question, tools, model=None, history=None):
     with tracing_context(enabled=False):
         agent = create_agent(
             model if model is not None else local_model(),
@@ -71,7 +71,7 @@ def answer(question, tools, model=None):
             middleware=[require_evidence],
         )
         state = agent.invoke(
-            {"messages": [{"role": "user", "content": question}]},
+            {"messages": [*(history or []), {"role": "user", "content": question}]},
             config={"recursion_limit": 12},
         )
     messages = state["messages"]
